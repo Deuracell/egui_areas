@@ -16,6 +16,11 @@ pub enum Axis {
 pub struct Area {
     pub kind: EditorKind,
     pub view: ViewId,
+    /// Per-area editor settings, opaque to this crate: the host writes whatever
+    /// text it likes (an editor's open panels, widths, ...) and reads it back
+    /// when the area is shown again. Saved with the layout; `None` when the
+    /// editor has nothing to remember. Reset when the area switches kind.
+    pub settings: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

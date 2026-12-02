@@ -10,7 +10,11 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 #[serde(tag = "type", rename_all = "snake_case")]
 enum NodeDef {
     Split { axis: Axis, ratio: f32, first: Box<NodeDef>, second: Box<NodeDef> },
-    Area { kind: EditorKind },
+    Area {
+        kind: EditorKind,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        settings: Option<String>,
+    },
 }
 
 fn to_def(tree: &AreaTree, id: NodeId) -> NodeDef {
@@ -21,15 +25,15 @@ fn to_def(tree: &AreaTree, id: NodeId) -> NodeDef {
             first: Box::new(to_def(tree, *first)),
             second: Box::new(to_def(tree, *second)),
         },
-        Node::Area(a) => NodeDef::Area { kind: a.kind.clone() },
+        Node::Area(a) => NodeDef::Area { kind: a.kind.clone(), settings: a.settings.clone() },
     }
 }
 
 fn build(tree: &mut AreaTree, def: NodeDef) -> NodeId {
     match def {
-        NodeDef::Area { kind } => {
+        NodeDef::Area { kind, settings } => {
             let view = tree.new_view();
-            tree.insert(Node::Area(Area { kind, view }), None)
+            tree.insert(Node::Area(Area { kind, view, settings }), None)
         }
         NodeDef::Split { axis, ratio, first, second } => {
             let first = build(tree, *first);
@@ -91,6 +95,27 @@ mod tests {
         views.sort();
         views.dedup();
         assert_eq!(views.len(), 3);
+    }
+
+    #[test]
+    fn area_settings_round_trip_and_are_optional() {
+        let k = |s| EditorKind::new(s);
+        let mut tree = AreaTree::single(k("a"));
+        let root = tree.root();
+        let b = split_area(&mut tree, root, Axis::Horizontal, 0.5, k("b")).unwrap();
+        tree.area_mut(root).unwrap().settings = Some("open = true\nwidth = 230.0\n".to_string());
+
+        let text = toml::to_string(&Doc { tree }).unwrap();
+        let back: Doc = toml::from_str(&text).unwrap();
+        let settings: Vec<_> = back
+            .tree
+            .areas()
+            .iter()
+            .map(|&a| back.tree.area(a).unwrap().settings.clone())
+            .collect();
+        assert_eq!(settings, [Some("open = true\nwidth = 230.0\n".to_string()), None]);
+        assert_eq!(text.matches("settings").count(), 1, "an area without settings writes nothing");
+        let _ = b;
     }
 
     #[test]

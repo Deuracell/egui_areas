@@ -80,7 +80,7 @@ pub fn absorb_across(tree: &mut AreaTree, x: NodeId, y: NodeId) -> Result<NodeId
 
     let x_area = tree.area(x).expect("checked").clone();
     let y_area = tree.area(y).expect("checked").clone();
-    let band_area = if x_rest.is_some() { Area { kind: x_area.kind.clone(), view: tree.new_view() } } else { x_area.clone() };
+    let band_area = if x_rest.is_some() { Area { kind: x_area.kind.clone(), view: tree.new_view(), settings: x_area.settings.clone() } } else { x_area.clone() };
     let band_view = band_area.view;
 
     let mut items: Vec<(Area, UnitRect)> = rects

@@ -23,7 +23,7 @@ impl AreaTree {
     pub fn single(kind: EditorKind) -> Self {
         let mut tree = Self::unrooted();
         let view = tree.new_view();
-        let root = tree.insert(Node::Area(Area { kind, view }), None);
+        let root = tree.insert(Node::Area(Area { kind, view, settings: None }), None);
         tree.set_root(root);
         tree
     }

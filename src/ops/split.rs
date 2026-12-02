@@ -21,7 +21,7 @@ pub fn split_area(
 
     let old_parent = tree.parent(area);
     let view = tree.new_view();
-    let new_leaf = tree.insert(Node::Area(Area { kind: new_kind, view }), None);
+    let new_leaf = tree.insert(Node::Area(Area { kind: new_kind, view, settings: None }), None);
     let split = tree.insert(Node::Split { axis, ratio, first: area, second: new_leaf }, old_parent);
     tree.set_parent(area, Some(split));
     tree.set_parent(new_leaf, Some(split));

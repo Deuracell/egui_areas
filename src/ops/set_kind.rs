@@ -13,6 +13,7 @@ pub fn set_area_kind(tree: &mut AreaTree, area: NodeId, kind: EditorKind) -> Res
     let a = tree.area_mut(area).expect("checked");
     a.kind = kind;
     a.view = view;
+    a.settings = None;
     Ok(())
 }
 
@@ -29,7 +30,11 @@ mod tests {
         let view = tree.area(a).unwrap().view;
         set_area_kind(&mut tree, a, EditorKind::new("b")).unwrap();
         assert_eq!(tree.area(a).unwrap().view, view, "same kind keeps the view");
+        tree.area_mut(a).unwrap().settings = Some("x".into());
+        set_area_kind(&mut tree, a, EditorKind::new("b")).unwrap();
+        assert!(tree.area(a).unwrap().settings.is_some(), "same kind keeps the settings");
         set_area_kind(&mut tree, a, EditorKind::new("c")).unwrap();
+        assert!(tree.area(a).unwrap().settings.is_none(), "a new kind starts without settings");
         assert_ne!(tree.area(a).unwrap().view, view, "new kind gets a fresh view");
         crate::ops::split_area(&mut tree, a, crate::Axis::Vertical, 0.5, EditorKind::new("c")).unwrap();
         let root = tree.root();
