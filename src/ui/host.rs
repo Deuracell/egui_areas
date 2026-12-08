@@ -30,6 +30,14 @@ pub trait AreaHost {
         false
     }
 
+    /// Whether an editor of `kind` draws its own background behind its body (a
+    /// 3D scene rendered under egui). When true the area leaves the body unpainted
+    /// and the workspace backdrop is painted around it, so the header keeps its
+    /// fill but the scene shows through. The body's bottom corners stay square.
+    fn body_is_transparent(&self, _kind: &EditorKind) -> bool {
+        false
+    }
+
     /// Draws the editor for `area` into `ui`, which spans exactly the area's
     /// body. `active` is true for the one area the user is working in.
     fn show_editor(&mut self, ui: &mut egui::Ui, area: NodeId, view: ViewId, kind: &EditorKind, active: bool);

@@ -20,15 +20,19 @@ pub(super) fn top_radius() -> egui::CornerRadius {
 
 /// Paints the four outside-corner wedges of `rect` in `color`.
 pub(super) fn mask_corners(painter: &egui::Painter, rect: egui::Rect, color: egui::Color32) {
+    mask_top_corners(painter, rect, color);
+    mask_corner_wedges(painter, color, &[(rect.left_bottom(), egui::vec2(1.0, -1.0)), (rect.right_bottom(), egui::vec2(-1.0, -1.0))]);
+}
+
+/// Paints only the two top outside-corner wedges of `rect` in `color`.
+pub(super) fn mask_top_corners(painter: &egui::Painter, rect: egui::Rect, color: egui::Color32) {
+    mask_corner_wedges(painter, color, &[(rect.left_top(), egui::vec2(1.0, 1.0)), (rect.right_top(), egui::vec2(-1.0, 1.0))]);
+}
+
+/// `corners` are (corner point, direction into the rect).
+fn mask_corner_wedges(painter: &egui::Painter, color: egui::Color32, corners: &[(egui::Pos2, egui::Vec2)]) {
     let r = CORNER_RADIUS;
-    // (corner point, direction into the rect)
-    let corners = [
-        (rect.left_top(), egui::vec2(1.0, 1.0)),
-        (rect.right_top(), egui::vec2(-1.0, 1.0)),
-        (rect.left_bottom(), egui::vec2(1.0, -1.0)),
-        (rect.right_bottom(), egui::vec2(-1.0, -1.0)),
-    ];
-    for (p, d) in corners {
+    for &(p, d) in corners {
         let centre = p + d * r;
         let mut mesh = egui::Mesh::default();
         mesh.colored_vertex(p, color);

@@ -3,6 +3,7 @@
 mod action;
 mod active;
 mod area;
+mod backdrop;
 mod corner;
 mod corner_drag;
 mod dividers;
